@@ -8,6 +8,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chart.js Plugin DataLabels -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
     <!-- PapaParse para CSV -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
     <!-- SheetJS para exportação XLSX com abas reais -->
@@ -140,7 +142,7 @@
                 </div>
             </div>
 
-            <!-- 4. FAT-B (Qtde) - Ajustado com regra de Valor > 0 -->
+            <!-- 4. FAT-B (Qtde) -->
             <div class="card-clean p-3 flex flex-col justify-between border-t-4 border-t-purple-500">
                 <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 uppercase">
                     <span class="truncate">FAT-B (Qtde)</span>
@@ -198,11 +200,11 @@
             </div>
         </div>
 
-        <!-- Filtros de Pesquisa -->
+        <!-- Filtros de Pesquisa (Todos Multi-Select) -->
         <section class="card-clean p-4 no-print">
             <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                    <i class="fa-solid fa-filter text-cyan-600"></i> Filtros de Pesquisa
+                    <i class="fa-solid fa-filter text-cyan-600"></i> Filtros de Pesquisa (Múltipla Escolha)
                 </span>
                 <button onclick="resetFilters()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 transition flex items-center gap-1">
                     <i class="fa-solid fa-eraser"></i> Limpar Filtros
@@ -210,86 +212,136 @@
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-9 gap-2.5">
-                <div>
+                
+                <!-- 1. Gestor -->
+                <div class="relative multi-dropdown-container">
                     <label class="block text-[10px] text-slate-500 font-bold uppercase mb-1">Gestor</label>
-                    <select id="filterGestor" onchange="applyFilters()" class="w-full bg-slate-50 text-xs text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:border-blue-500 focus:bg-white focus:outline-none">
-                        <option value="TEL" selected>TEL</option>
-                        <option value="VIVO">VIVO</option>
-                        <option value="TODOS">Todos</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-[10px] text-cyan-700 font-bold uppercase mb-1">Exec. s/ Aprov.</label>
-                    <select id="filterExecSemAprov" onchange="applyFilters()" class="w-full bg-slate-50 text-xs text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:border-blue-500 focus:bg-white focus:outline-none">
-                        <option value="TODOS">Todas</option>
-                        <option value="SIM">Apenas Exec. s/ Aprov.</option>
-                        <option value="NAO">Outras</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-[10px] text-slate-500 font-bold uppercase mb-1">Faturamento</label>
-                    <select id="filterFatB" onchange="applyFilters()" class="w-full bg-slate-50 text-xs text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:border-blue-500 focus:bg-white focus:outline-none">
-                        <option value="TODOS">Todos</option>
-                        <option value="FAT_B">Apenas FAT-B (> R$ 0)</option>
-                        <option value="NAO_FAT_B">Sem Valor / Fat_A</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-[10px] text-slate-500 font-bold uppercase mb-1">Status SLA</label>
-                    <select id="filterSLA" onchange="applyFilters()" class="w-full bg-slate-50 text-xs text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:border-blue-500 focus:bg-white focus:outline-none">
-                        <option value="TODOS">Todos</option>
-                        <option value="ANALISE_10">Análise >10%</option>
-                        <option value="VENCIDAS">Vencidas (Fora)</option>
-                        <option value="ACIMA_90">> 90% SLA</option>
-                        <option value="ACIMA_80">> 80% SLA</option>
-                        <option value="70_80">70% a 80% SLA</option>
-                        <option value="ABAIXO_70">< 70% SLA</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-[10px] text-slate-500 font-bold uppercase mb-1">Urgência</label>
-                    <select id="filterUrgente" onchange="applyFilters()" class="w-full bg-slate-50 text-xs text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:border-blue-500 focus:bg-white focus:outline-none">
-                        <option value="TODOS">Todos</option>
-                        <option value="SIM">Apenas Urgentes</option>
-                        <option value="NAO">Não Urgentes</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-[10px] text-slate-500 font-bold uppercase mb-1">Status SC</label>
-                    <select id="filterSC" onchange="applyFilters()" class="w-full bg-slate-50 text-xs text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:border-blue-500 focus:bg-white focus:outline-none">
-                        <option value="TODOS">Todos</option>
-                        <option value="COM_SC">Com SC preenchida</option>
-                        <option value="SEM_SC">Sem SC</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-[10px] text-slate-500 font-bold uppercase mb-1">Regional</label>
-                    <select id="filterRegional" onchange="applyFilters()" class="w-full bg-slate-50 text-xs text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:border-blue-500 focus:bg-white focus:outline-none">
-                        <option value="TODOS">Todas</option>
-                    </select>
-                </div>
-
-                <div class="relative">
-                    <label class="block text-[10px] text-slate-500 font-bold uppercase mb-1">Tipo Serviço</label>
-                    <button type="button" id="btnDropdownTipo" onclick="toggleTipoDropdown(event)" class="w-full bg-slate-50 text-xs text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1.5 flex items-center justify-between focus:border-blue-500 focus:bg-white focus:outline-none">
-                        <span id="labelDropdownTipo" class="truncate text-left pr-1 font-medium">Todos</span>
+                    <button type="button" onclick="toggleDropdown('menuGestor', event)" class="w-full bg-slate-50 text-xs text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1.5 flex items-center justify-between focus:border-blue-500 focus:bg-white focus:outline-none">
+                        <span id="labelGestor" class="truncate text-left pr-1 font-medium">TEL</span>
                         <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
                     </button>
-                    <div id="menuDropdownTipo" class="absolute left-0 mt-1 w-56 bg-white border border-slate-200 rounded-xl shadow-xl p-2 z-50 hidden max-h-56 overflow-y-auto custom-scroll">
+                    <div id="menuGestor" class="multi-dropdown-menu absolute left-0 mt-1 w-44 bg-white border border-slate-200 rounded-xl shadow-xl p-2 z-50 hidden max-h-56 overflow-y-auto custom-scroll">
                         <div class="flex items-center justify-between pb-1.5 mb-1.5 border-b border-slate-100 text-[11px]">
-                            <button type="button" onclick="selectAllTipos(true)" class="text-blue-600 font-semibold hover:underline">Marcar Todos</button>
-                            <button type="button" onclick="selectAllTipos(false)" class="text-slate-400 hover:underline">Limpar</button>
+                            <button type="button" onclick="setMultiFilterAll('gestor', true)" class="text-blue-600 font-semibold hover:underline">Todos</button>
+                            <button type="button" onclick="setMultiFilterAll('gestor', false)" class="text-slate-400 hover:underline">Limpar</button>
                         </div>
-                        <div id="listaOpcoesTipo" class="space-y-1 text-xs"></div>
+                        <div id="listGestor" class="space-y-1 text-xs"></div>
                     </div>
                 </div>
 
+                <!-- 2. Exec. s/ Aprov. -->
+                <div class="relative multi-dropdown-container">
+                    <label class="block text-[10px] text-cyan-700 font-bold uppercase mb-1">Exec. s/ Aprov.</label>
+                    <button type="button" onclick="toggleDropdown('menuExec', event)" class="w-full bg-slate-50 text-xs text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1.5 flex items-center justify-between focus:border-blue-500 focus:bg-white focus:outline-none">
+                        <span id="labelExec" class="truncate text-left pr-1 font-medium">Todas</span>
+                        <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+                    </button>
+                    <div id="menuExec" class="multi-dropdown-menu absolute left-0 mt-1 w-48 bg-white border border-slate-200 rounded-xl shadow-xl p-2 z-50 hidden max-h-56 overflow-y-auto custom-scroll">
+                        <div class="flex items-center justify-between pb-1.5 mb-1.5 border-b border-slate-100 text-[11px]">
+                            <button type="button" onclick="setMultiFilterAll('exec', true)" class="text-blue-600 font-semibold hover:underline">Todos</button>
+                            <button type="button" onclick="setMultiFilterAll('exec', false)" class="text-slate-400 hover:underline">Limpar</button>
+                        </div>
+                        <div id="listExec" class="space-y-1 text-xs"></div>
+                    </div>
+                </div>
+
+                <!-- 3. Faturamento -->
+                <div class="relative multi-dropdown-container">
+                    <label class="block text-[10px] text-slate-500 font-bold uppercase mb-1">Faturamento</label>
+                    <button type="button" onclick="toggleDropdown('menuFat', event)" class="w-full bg-slate-50 text-xs text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1.5 flex items-center justify-between focus:border-blue-500 focus:bg-white focus:outline-none">
+                        <span id="labelFat" class="truncate text-left pr-1 font-medium">Todos</span>
+                        <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+                    </button>
+                    <div id="menuFat" class="multi-dropdown-menu absolute left-0 mt-1 w-52 bg-white border border-slate-200 rounded-xl shadow-xl p-2 z-50 hidden max-h-56 overflow-y-auto custom-scroll">
+                        <div class="flex items-center justify-between pb-1.5 mb-1.5 border-b border-slate-100 text-[11px]">
+                            <button type="button" onclick="setMultiFilterAll('fat', true)" class="text-blue-600 font-semibold hover:underline">Todos</button>
+                            <button type="button" onclick="setMultiFilterAll('fat', false)" class="text-slate-400 hover:underline">Limpar</button>
+                        </div>
+                        <div id="listFat" class="space-y-1 text-xs"></div>
+                    </div>
+                </div>
+
+                <!-- 4. Status SLA -->
+                <div class="relative multi-dropdown-container">
+                    <label class="block text-[10px] text-slate-500 font-bold uppercase mb-1">Status SLA</label>
+                    <button type="button" onclick="toggleDropdown('menuSLA', event)" class="w-full bg-slate-50 text-xs text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1.5 flex items-center justify-between focus:border-blue-500 focus:bg-white focus:outline-none">
+                        <span id="labelSLA" class="truncate text-left pr-1 font-medium">Todos</span>
+                        <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+                    </button>
+                    <div id="menuSLA" class="multi-dropdown-menu absolute left-0 mt-1 w-48 bg-white border border-slate-200 rounded-xl shadow-xl p-2 z-50 hidden max-h-56 overflow-y-auto custom-scroll">
+                        <div class="flex items-center justify-between pb-1.5 mb-1.5 border-b border-slate-100 text-[11px]">
+                            <button type="button" onclick="setMultiFilterAll('sla', true)" class="text-blue-600 font-semibold hover:underline">Todos</button>
+                            <button type="button" onclick="setMultiFilterAll('sla', false)" class="text-slate-400 hover:underline">Limpar</button>
+                        </div>
+                        <div id="listSLA" class="space-y-1 text-xs"></div>
+                    </div>
+                </div>
+
+                <!-- 5. Urgência -->
+                <div class="relative multi-dropdown-container">
+                    <label class="block text-[10px] text-slate-500 font-bold uppercase mb-1">Urgência</label>
+                    <button type="button" onclick="toggleDropdown('menuUrg', event)" class="w-full bg-slate-50 text-xs text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1.5 flex items-center justify-between focus:border-blue-500 focus:bg-white focus:outline-none">
+                        <span id="labelUrg" class="truncate text-left pr-1 font-medium">Todos</span>
+                        <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+                    </button>
+                    <div id="menuUrg" class="multi-dropdown-menu absolute left-0 mt-1 w-48 bg-white border border-slate-200 rounded-xl shadow-xl p-2 z-50 hidden max-h-56 overflow-y-auto custom-scroll">
+                        <div class="flex items-center justify-between pb-1.5 mb-1.5 border-b border-slate-100 text-[11px]">
+                            <button type="button" onclick="setMultiFilterAll('urg', true)" class="text-blue-600 font-semibold hover:underline">Todos</button>
+                            <button type="button" onclick="setMultiFilterAll('urg', false)" class="text-slate-400 hover:underline">Limpar</button>
+                        </div>
+                        <div id="listUrg" class="space-y-1 text-xs"></div>
+                    </div>
+                </div>
+
+                <!-- 6. Status SC -->
+                <div class="relative multi-dropdown-container">
+                    <label class="block text-[10px] text-slate-500 font-bold uppercase mb-1">Status SC</label>
+                    <button type="button" onclick="toggleDropdown('menuSC', event)" class="w-full bg-slate-50 text-xs text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1.5 flex items-center justify-between focus:border-blue-500 focus:bg-white focus:outline-none">
+                        <span id="labelSC" class="truncate text-left pr-1 font-medium">Todos</span>
+                        <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+                    </button>
+                    <div id="menuSC" class="multi-dropdown-menu absolute left-0 mt-1 w-48 bg-white border border-slate-200 rounded-xl shadow-xl p-2 z-50 hidden max-h-56 overflow-y-auto custom-scroll">
+                        <div class="flex items-center justify-between pb-1.5 mb-1.5 border-b border-slate-100 text-[11px]">
+                            <button type="button" onclick="setMultiFilterAll('sc', true)" class="text-blue-600 font-semibold hover:underline">Todos</button>
+                            <button type="button" onclick="setMultiFilterAll('sc', false)" class="text-slate-400 hover:underline">Limpar</button>
+                        </div>
+                        <div id="listSC" class="space-y-1 text-xs"></div>
+                    </div>
+                </div>
+
+                <!-- 7. Regional -->
+                <div class="relative multi-dropdown-container">
+                    <label class="block text-[10px] text-slate-500 font-bold uppercase mb-1">Regional</label>
+                    <button type="button" onclick="toggleDropdown('menuRegional', event)" class="w-full bg-slate-50 text-xs text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1.5 flex items-center justify-between focus:border-blue-500 focus:bg-white focus:outline-none">
+                        <span id="labelRegional" class="truncate text-left pr-1 font-medium">Todas</span>
+                        <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+                    </button>
+                    <div id="menuRegional" class="multi-dropdown-menu absolute left-0 mt-1 w-48 bg-white border border-slate-200 rounded-xl shadow-xl p-2 z-50 hidden max-h-56 overflow-y-auto custom-scroll">
+                        <div class="flex items-center justify-between pb-1.5 mb-1.5 border-b border-slate-100 text-[11px]">
+                            <button type="button" onclick="setMultiFilterAll('regional', true)" class="text-blue-600 font-semibold hover:underline">Todas</button>
+                            <button type="button" onclick="setMultiFilterAll('regional', false)" class="text-slate-400 hover:underline">Limpar</button>
+                        </div>
+                        <div id="listRegional" class="space-y-1 text-xs"></div>
+                    </div>
+                </div>
+
+                <!-- 8. Tipo Serviço -->
+                <div class="relative multi-dropdown-container">
+                    <label class="block text-[10px] text-slate-500 font-bold uppercase mb-1">Tipo Serviço</label>
+                    <button type="button" onclick="toggleDropdown('menuTipo', event)" class="w-full bg-slate-50 text-xs text-slate-700 border border-slate-300 rounded-lg px-2.5 py-1.5 flex items-center justify-between focus:border-blue-500 focus:bg-white focus:outline-none">
+                        <span id="labelTipo" class="truncate text-left pr-1 font-medium">Todos</span>
+                        <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+                    </button>
+                    <div id="menuTipo" class="multi-dropdown-menu absolute right-0 sm:left-0 mt-1 w-56 bg-white border border-slate-200 rounded-xl shadow-xl p-2 z-50 hidden max-h-56 overflow-y-auto custom-scroll">
+                        <div class="flex items-center justify-between pb-1.5 mb-1.5 border-b border-slate-100 text-[11px]">
+                            <button type="button" onclick="setMultiFilterAll('tipo', true)" class="text-blue-600 font-semibold hover:underline">Todos</button>
+                            <button type="button" onclick="setMultiFilterAll('tipo', false)" class="text-slate-400 hover:underline">Limpar</button>
+                        </div>
+                        <div id="listTipo" class="space-y-1 text-xs"></div>
+                    </div>
+                </div>
+
+                <!-- 9. Busca Livre -->
                 <div>
                     <label class="block text-[10px] text-slate-500 font-bold uppercase mb-1">Busca Livre</label>
                     <div class="relative">
@@ -597,6 +649,10 @@
 
     <!-- Script de Lógica e Renderização -->
     <script>
+        // Registra o plugin de rótulo de dados globalmente e deixa desativado por padrão (ativando nos gráficos específicos)
+        Chart.register(ChartDataLabels);
+        Chart.defaults.plugins.datalabels.display = false;
+
         const APPS_SCRIPT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzEEcmDZdqo5iJYzISMElZwUi96PZpTNS7In856OpRXoACJdczQZVmKAtCBFdOJ-ogM/exec";
 
         function getOSUrl() {
@@ -623,15 +679,178 @@
         let chartEvolucaoGeralInstance = null;
 
         let granularidadeEvolutivo = 'mensal';
-        let selectedTipos = new Set();
-        let availableTipos = [];
+
+        // Configuração Centralizada de Filtros de Múltipla Escolha
+        const multiFiltersConfig = {
+            gestor: {
+                listId: 'listGestor',
+                labelId: 'labelGestor',
+                defaultText: 'Todos',
+                options: [
+                    { value: 'TEL', label: 'TEL' },
+                    { value: 'VIVO', label: 'VIVO' }
+                ],
+                selected: new Set(['TEL']) // Inicia marcado com TEL
+            },
+            exec: {
+                listId: 'listExec',
+                labelId: 'labelExec',
+                defaultText: 'Todas',
+                options: [
+                    { value: 'SIM', label: 'Exec. s/ Aprov.' },
+                    { value: 'NAO', label: 'Outras' }
+                ],
+                selected: new Set()
+            },
+            fat: {
+                listId: 'listFat',
+                labelId: 'labelFat',
+                defaultText: 'Todos',
+                options: [
+                    { value: 'FAT_B', label: 'Apenas FAT-B (> R$ 0)' },
+                    { value: 'NAO_FAT_B', label: 'Sem Valor / Fat_A' }
+                ],
+                selected: new Set()
+            },
+            sla: {
+                listId: 'listSLA',
+                labelId: 'labelSLA',
+                defaultText: 'Todos',
+                options: [
+                    { value: 'ANALISE_10', label: 'Análise >10%' },
+                    { value: 'VENCIDAS', label: 'Vencidas (Fora)' },
+                    { value: 'ACIMA_90', label: '> 90% SLA' },
+                    { value: 'ACIMA_80', label: '> 80% SLA' },
+                    { value: '70_80', label: '70% a 80% SLA' },
+                    { value: 'ABAIXO_70', label: '< 70% SLA' }
+                ],
+                selected: new Set()
+            },
+            urg: {
+                listId: 'listUrg',
+                labelId: 'labelUrg',
+                defaultText: 'Todos',
+                options: [
+                    { value: 'SIM', label: 'Apenas Urgentes' },
+                    { value: 'NAO', label: 'Não Urgentes' }
+                ],
+                selected: new Set()
+            },
+            sc: {
+                listId: 'listSC',
+                labelId: 'labelSC',
+                defaultText: 'Todos',
+                options: [
+                    { value: 'COM_SC', label: 'Com SC preenchida' },
+                    { value: 'SEM_SC', label: 'Sem SC' }
+                ],
+                selected: new Set()
+            },
+            regional: {
+                listId: 'listRegional',
+                labelId: 'labelRegional',
+                defaultText: 'Todas',
+                options: [], // Preenchido dinamicamente
+                selected: new Set()
+            },
+            tipo: {
+                listId: 'listTipo',
+                labelId: 'labelTipo',
+                defaultText: 'Todos',
+                options: [], // Preenchido dinamicamente
+                selected: new Set()
+            }
+        };
 
         let currentPage = 1;
         const pageSize = 15;
 
         window.addEventListener('DOMContentLoaded', () => {
+            initStaticMultiFilters();
             loadAllData();
         });
+
+        function initStaticMultiFilters() {
+            ['gestor', 'exec', 'fat', 'sla', 'urg', 'sc'].forEach(key => {
+                renderMultiFilterOptions(key);
+            });
+        }
+
+        function renderMultiFilterOptions(key) {
+            const cfg = multiFiltersConfig[key];
+            const container = document.getElementById(cfg.listId);
+            if (!container) return;
+
+            container.innerHTML = cfg.options.map(opt => {
+                const isChecked = cfg.selected.has(opt.value) ? 'checked' : '';
+                return `
+                    <label class="flex items-center gap-2 p-1 rounded hover:bg-slate-100 cursor-pointer">
+                        <input type="checkbox" value="${opt.value}" ${isChecked} onchange="onMultiFilterChange('${key}', this)" class="chk-${key} rounded bg-white border-slate-300 text-blue-600 focus:ring-0">
+                        <span class="text-slate-700 text-xs">${opt.label}</span>
+                    </label>
+                `;
+            }).join('');
+
+            updateMultiFilterLabel(key);
+        }
+
+        function toggleDropdown(menuId, e) {
+            e.stopPropagation();
+            const targetMenu = document.getElementById(menuId);
+            const isHidden = targetMenu.classList.contains('hidden');
+            
+            // Fecha todos os outros dropdowns abertos
+            document.querySelectorAll('.multi-dropdown-menu').forEach(m => m.classList.add('hidden'));
+            
+            if (isHidden) {
+                targetMenu.classList.remove('hidden');
+            }
+        }
+
+        window.addEventListener('click', (e) => {
+            if (!e.target.closest('.multi-dropdown-container')) {
+                document.querySelectorAll('.multi-dropdown-menu').forEach(m => m.classList.add('hidden'));
+            }
+        });
+
+        function onMultiFilterChange(key, checkbox) {
+            const cfg = multiFiltersConfig[key];
+            if (checkbox.checked) {
+                cfg.selected.add(checkbox.value);
+            } else {
+                cfg.selected.delete(checkbox.value);
+            }
+            updateMultiFilterLabel(key);
+            applyFilters();
+        }
+
+        function setMultiFilterAll(key, selectAll) {
+            const cfg = multiFiltersConfig[key];
+            cfg.selected.clear();
+            const chks = document.querySelectorAll(`.chk-${key}`);
+            chks.forEach(c => {
+                c.checked = selectAll;
+                if (selectAll) cfg.selected.add(c.value);
+            });
+            updateMultiFilterLabel(key);
+            applyFilters();
+        }
+
+        function updateMultiFilterLabel(key) {
+            const cfg = multiFiltersConfig[key];
+            const lbl = document.getElementById(cfg.labelId);
+            if (!lbl) return;
+
+            if (cfg.selected.size === 0 || (cfg.options.length > 0 && cfg.selected.size === cfg.options.length)) {
+                lbl.innerText = cfg.defaultText;
+            } else if (cfg.selected.size === 1) {
+                const val = Array.from(cfg.selected)[0];
+                const found = cfg.options.find(o => o.value === val);
+                lbl.innerText = found ? found.label : val;
+            } else {
+                lbl.innerText = `${cfg.selected.size} selecionados`;
+            }
+        }
 
         function updateSyncTime() {
             const now = new Date();
@@ -847,132 +1066,102 @@
                 };
             });
 
-            populateDropdownFilters();
+            populateDynamicMultiFilters();
             applyFilters();
         }
 
-        function populateDropdownFilters() {
+        function populateDynamicMultiFilters() {
             const regionais = [...new Set(rawDataset.map(d => d.regional))].filter(Boolean).sort();
-            availableTipos = [...new Set(rawDataset.map(d => d.tipoServico))].filter(Boolean).sort();
+            const tipos = [...new Set(rawDataset.map(d => d.tipoServico))].filter(Boolean).sort();
 
-            const selRegional = document.getElementById('filterRegional');
-            if (selRegional) {
-                selRegional.innerHTML = '<option value="TODOS">Todas</option>';
-                regionais.forEach(r => {
-                    selRegional.innerHTML += `<option value="${r}">${r}</option>`;
-                });
-            }
+            multiFiltersConfig.regional.options = regionais.map(r => ({ value: r, label: r }));
+            renderMultiFilterOptions('regional');
 
-            const containerTipos = document.getElementById('listaOpcoesTipo');
-            if (containerTipos) {
-                containerTipos.innerHTML = '';
-                selectedTipos.clear();
-
-                availableTipos.forEach(t => {
-                    containerTipos.innerHTML += `
-                        <label class="flex items-center gap-2 p-1 rounded hover:bg-slate-100 cursor-pointer">
-                            <input type="checkbox" value="${t}" onchange="onTipoCheckboxChange()" class="chk-tipo rounded bg-white border-slate-300 text-blue-600 focus:ring-0">
-                            <span class="text-slate-700 text-xs">${t}</span>
-                        </label>
-                    `;
-                });
-                updateTipoDropdownLabel();
-            }
+            multiFiltersConfig.tipo.options = tipos.map(t => ({ value: t, label: t }));
+            renderMultiFilterOptions('tipo');
         }
-
-        function toggleTipoDropdown(e) {
-            e.stopPropagation();
-            const menu = document.getElementById('menuDropdownTipo');
-            if (menu) menu.classList.toggle('hidden');
-        }
-
-        function selectAllTipos(marcar) {
-            const chks = document.querySelectorAll('.chk-tipo');
-            chks.forEach(c => c.checked = marcar);
-            onTipoCheckboxChange();
-        }
-
-        function onTipoCheckboxChange() {
-            selectedTipos.clear();
-            const chks = document.querySelectorAll('.chk-tipo:checked');
-            chks.forEach(c => selectedTipos.add(c.value));
-            updateTipoDropdownLabel();
-            applyFilters();
-        }
-
-        function updateTipoDropdownLabel() {
-            const lbl = document.getElementById('labelDropdownTipo');
-            if (!lbl) return;
-            if (selectedTipos.size === 0) {
-                lbl.innerText = 'Todos';
-            } else if (selectedTipos.size === 1) {
-                lbl.innerText = Array.from(selectedTipos)[0];
-            } else {
-                lbl.innerText = `${selectedTipos.size} selecionados`;
-            }
-        }
-
-        window.addEventListener('click', (e) => {
-            const menu = document.getElementById('menuDropdownTipo');
-            const btn = document.getElementById('btnDropdownTipo');
-            if (menu && !menu.contains(e.target) && !btn.contains(e.target)) {
-                menu.classList.add('hidden');
-            }
-        });
 
         function applyFilters() {
-            const fGestor = document.getElementById('filterGestor')?.value || 'TODOS';
-            const fExecSemAprov = document.getElementById('filterExecSemAprov')?.value || 'TODOS';
-            const fFatB = document.getElementById('filterFatB')?.value || 'TODOS';
-            const fSLA = document.getElementById('filterSLA')?.value || 'TODOS';
-            const fUrgente = document.getElementById('filterUrgente')?.value || 'TODOS';
-            const fSC = document.getElementById('filterSC')?.value || 'TODOS';
-            const fRegional = document.getElementById('filterRegional')?.value || 'TODOS';
+            const selGestor = multiFiltersConfig.gestor.selected;
+            const selExec = multiFiltersConfig.exec.selected;
+            const selFat = multiFiltersConfig.fat.selected;
+            const selSLA = multiFiltersConfig.sla.selected;
+            const selUrg = multiFiltersConfig.urg.selected;
+            const selSC = multiFiltersConfig.sc.selected;
+            const selRegional = multiFiltersConfig.regional.selected;
+            const selTipo = multiFiltersConfig.tipo.selected;
             const fSearch = (document.getElementById('filterSearch')?.value || '').toLowerCase().trim();
 
             const hoje = new Date();
             hoje.setHours(0, 0, 0, 0);
 
             filteredDataset = rawDataset.filter(item => {
-                if (fGestor === 'TEL' && !item.gestor.includes('TEL')) return false;
-                if (fGestor === 'VIVO' && !item.gestor.includes('VIVO')) return false;
-
-                if (fExecSemAprov === 'SIM' && !item.isExecSemAprov) return false;
-                if (fExecSemAprov === 'NAO' && item.isExecSemAprov) return false;
-
-                // Filtro atualizado para FAT-B com valor > 0
-                if (fFatB === 'FAT_B' && !item.isFatB) return false;
-                if (fFatB === 'NAO_FAT_B' && item.isFatB) return false;
-
-                // Regra Análise >10%
-                if (fSLA === 'ANALISE_10') {
-                    const atendeSLA = item.isVencida || item.slaPctNum > 10;
-                    if (!atendeSLA) return false;
-
-                    const semPrevisao = !item.previsaoRevisada || item.previsaoRevisada === '-' || item.previsaoRevisada.toLowerCase().includes('sem previsão') || item.previsaoRevisada.toLowerCase().includes('sem previsao');
-                    const previsaoPassada = item.dtPrevisaoRevisada && item.dtPrevisaoRevisada < hoje;
-
-                    if (!semPrevisao && !previsaoPassada) return false;
+                // 1. Gestor (Multi-select)
+                if (selGestor.size > 0) {
+                    const matchTel = selGestor.has('TEL') && item.gestor.includes('TEL');
+                    const matchVivo = selGestor.has('VIVO') && item.gestor.includes('VIVO');
+                    if (!matchTel && !matchVivo) return false;
                 }
 
-                if (fSLA === 'VENCIDAS' && !item.isVencida) return false;
-                if (fSLA === 'ACIMA_90' && (item.isVencida || item.slaPctNum < 90)) return false;
-                if (fSLA === 'ACIMA_80' && (item.isVencida || item.slaPctNum < 80)) return false;
-                if (fSLA === '70_80' && (item.isVencida || item.slaPctNum < 70 || item.slaPctNum >= 80)) return false;
-                if (fSLA === 'ABAIXO_70' && (item.isVencida || item.slaPctNum >= 70)) return false;
+                // 2. Exec. s/ Aprov. (Multi-select)
+                if (selExec.size > 0) {
+                    const matchSim = selExec.has('SIM') && item.isExecSemAprov;
+                    const matchNao = selExec.has('NAO') && !item.isExecSemAprov;
+                    if (!matchSim && !matchNao) return false;
+                }
 
-                if (fUrgente === 'SIM' && !item.urgente.toLowerCase().includes('urgente')) return false;
-                if (fUrgente === 'NAO' && item.urgente.toLowerCase().includes('não urgente') === false && item.urgente.toLowerCase().includes('nao urgente') === false && item.urgente.toLowerCase().includes('urgente')) return false;
+                // 3. Faturamento (Multi-select)
+                if (selFat.size > 0) {
+                    const matchFatB = selFat.has('FAT_B') && item.isFatB;
+                    const matchNaoFatB = selFat.has('NAO_FAT_B') && !item.isFatB;
+                    if (!matchFatB && !matchNaoFatB) return false;
+                }
 
-                if (fSC === 'COM_SC' && (!item.numSC || item.numSC === '#REF!')) return false;
-                if (fSC === 'SEM_SC' && (item.numSC && item.numSC !== '#REF!')) return false;
+                // 4. Status SLA (Multi-select com lógica OR entre os selecionados)
+                if (selSLA.size > 0) {
+                    let matchSLA = false;
+                    if (selSLA.has('ANALISE_10')) {
+                        const atendeSLA = item.isVencida || item.slaPctNum > 10;
+                        const semPrevisao = !item.previsaoRevisada || item.previsaoRevisada === '-' || item.previsaoRevisada.toLowerCase().includes('sem previsão') || item.previsaoRevisada.toLowerCase().includes('sem previsao');
+                        const previsaoPassada = item.dtPrevisaoRevisada && item.dtPrevisaoRevisada < hoje;
+                        if (atendeSLA && (semPrevisao || previsaoPassada)) matchSLA = true;
+                    }
+                    if (selSLA.has('VENCIDAS') && item.isVencida) matchSLA = true;
+                    if (selSLA.has('ACIMA_90') && !item.isVencida && item.slaPctNum >= 90) matchSLA = true;
+                    if (selSLA.has('ACIMA_80') && !item.isVencida && item.slaPctNum >= 80) matchSLA = true;
+                    if (selSLA.has('70_80') && !item.isVencida && item.slaPctNum >= 70 && item.slaPctNum < 80) matchSLA = true;
+                    if (selSLA.has('ABAIXO_70') && !item.isVencida && item.slaPctNum < 70) matchSLA = true;
 
-                if (fRegional !== 'TODOS' && item.regional !== fRegional) return false;
+                    if (!matchSLA) return false;
+                }
 
-                if (selectedTipos.size > 0 && !selectedTipos.has(item.tipoServico)) {
+                // 5. Urgência (Multi-select)
+                if (selUrg.size > 0) {
+                    const isUrg = item.urgente.toLowerCase().includes('urgente') && !item.urgente.toLowerCase().includes('não') && !item.urgente.toLowerCase().includes('nao');
+                    const matchSim = selUrg.has('SIM') && isUrg;
+                    const matchNao = selUrg.has('NAO') && !isUrg;
+                    if (!matchSim && !matchNao) return false;
+                }
+
+                // 6. Status SC (Multi-select)
+                if (selSC.size > 0) {
+                    const hasSC = item.numSC && item.numSC !== '#REF!';
+                    const matchCom = selSC.has('COM_SC') && hasSC;
+                    const matchSem = selSC.has('SEM_SC') && !hasSC;
+                    if (!matchCom && !matchSem) return false;
+                }
+
+                // 7. Regional (Multi-select)
+                if (selRegional.size > 0 && !selRegional.has(item.regional)) {
                     return false;
                 }
 
+                // 8. Tipo Serviço (Multi-select)
+                if (selTipo.size > 0 && !selTipo.has(item.tipoServico)) {
+                    return false;
+                }
+
+                // 9. Busca Livre
                 if (fSearch) {
                     const match = (item.os && item.os.toLowerCase().includes(fSearch)) ||
                                   (item.site && item.site.toLowerCase().includes(fSearch)) ||
@@ -990,13 +1179,11 @@
                 if (a.isVencida !== b.isVencida) {
                     return a.isVencida ? -1 : 1;
                 }
-                // Se ambas estiverem fora do prazo, ordena pelas mais atrasadas (menor dias restantes)
                 if (a.isVencida && b.isVencida) {
                     const trA = a.tempoRestante !== null ? a.tempoRestante : 0;
                     const trB = b.tempoRestante !== null ? b.tempoRestante : 0;
                     if (trA !== trB) return trA - trB;
                 }
-                // Ordena do maior % SLA para o menor
                 return b.slaPctNum - a.slaPctNum;
             });
 
@@ -1005,24 +1192,22 @@
         }
 
         function resetFilters() {
-            const elGestor = document.getElementById('filterGestor');
-            if (elGestor) elGestor.value = 'TEL';
-            const elExec = document.getElementById('filterExecSemAprov');
-            if (elExec) elExec.value = 'TODOS';
-            const elFatB = document.getElementById('filterFatB');
-            if (elFatB) elFatB.value = 'TODOS';
-            const elSLA = document.getElementById('filterSLA');
-            if (elSLA) elSLA.value = 'TODOS';
-            const elUrg = document.getElementById('filterUrgente');
-            if (elUrg) elUrg.value = 'TODOS';
-            const elSC = document.getElementById('filterSC');
-            if (elSC) elSC.value = 'TODOS';
-            const elReg = document.getElementById('filterRegional');
-            if (elReg) elReg.value = 'TODOS';
+            Object.keys(multiFiltersConfig).forEach(key => {
+                const cfg = multiFiltersConfig[key];
+                cfg.selected.clear();
+                if (key === 'gestor') {
+                    cfg.selected.add('TEL'); // Mantém TEL selecionado por padrão
+                }
+                const chks = document.querySelectorAll(`.chk-${key}`);
+                chks.forEach(c => {
+                    c.checked = cfg.selected.has(c.value);
+                });
+                updateMultiFilterLabel(key);
+            });
+
             const elSearch = document.getElementById('filterSearch');
             if (elSearch) elSearch.value = '';
             
-            selectAllTipos(false);
             applyFilters();
         }
 
@@ -1044,7 +1229,6 @@
         function updateDashboard() {
             const total = filteredDataset.length;
 
-            // FAT-B: ordens que atendem ao critério de FAT-B e têm valor de material > 0
             const fatBList = filteredDataset.filter(d => d.isFatB);
             const fatBQtde = fatBList.length;
             const fatBReais = fatBList.reduce((acc, curr) => acc + curr.valorMateriais, 0);
@@ -1094,14 +1278,12 @@
             const kpiVolMensal = document.getElementById('kpiVolMensal');
             if (kpiVolMensal) kpiVolMensal.innerText = mediaMensal.toLocaleString('pt-BR');
             
-            // FAT-B (Qtde) e porcentagem em relação ao total
             const kpiFatBQtde = document.getElementById('kpiFatBQtde');
             if (kpiFatBQtde) kpiFatBQtde.innerText = fatBQtde.toLocaleString('pt-BR');
             
             const kpiFatBPct = document.getElementById('kpiFatBPct');
             if (kpiFatBPct) kpiFatBPct.innerText = total > 0 ? `${((fatBQtde / total) * 100).toFixed(1)}%` : '0%';
 
-            // FAT-B (R$) e proporção financeira
             const kpiFatBReais = document.getElementById('kpiFatBReais');
             if (kpiFatBReais) kpiFatBReais.innerText = fatBReais.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
             
@@ -1160,6 +1342,20 @@
                     maintainAspectRatio: false,
                     plugins: {
                         legend: { display: false },
+                        datalabels: {
+                            display: function(context) {
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const val = context.dataset.data[context.dataIndex];
+                                return total > 0 && (val / total) >= 0.05; // Exibe se >= 5% para não sobrepor
+                            },
+                            color: '#ffffff',
+                            font: { weight: 'bold', size: 10 },
+                            formatter: function(value, context) {
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const pct = Math.round((value / total) * 100);
+                                return pct + '%';
+                            }
+                        },
                         tooltip: {
                             callbacks: {
                                 label: function(context) {
@@ -1224,6 +1420,9 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    layout: {
+                        padding: { top: 18 } // Espaço extra no topo para os rótulos de dados não cortarem
+                    },
                     scales: {
                         x: {
                             grid: { display: false },
@@ -1231,6 +1430,7 @@
                         },
                         y: {
                             beginAtZero: true,
+                            grace: '15%',
                             grid: { color: '#f1f5f9' },
                             ticks: { color: '#64748b', font: { size: 9 }, maxTicksLimit: 4 }
                         }
@@ -1240,6 +1440,19 @@
                             position: 'top',
                             align: 'center',
                             labels: { color: '#475569', boxWidth: 10, font: { size: 10 } }
+                        },
+                        datalabels: {
+                            display: function(context) {
+                                return context.dataset.data[context.dataIndex] !== null && context.dataset.data[context.dataIndex] > 0;
+                            },
+                            anchor: 'end',
+                            align: 'top',
+                            offset: 1,
+                            color: '#334155',
+                            font: { weight: 'bold', size: 9 },
+                            formatter: function(value) {
+                                return value;
+                            }
                         }
                     }
                 }
@@ -1279,6 +1492,9 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    layout: {
+                        padding: { top: 20 } // Espaço extra para o rótulo no topo da barra
+                    },
                     scales: {
                         x: {
                             grid: { display: false },
@@ -1286,6 +1502,7 @@
                         },
                         y: {
                             beginAtZero: true,
+                            grace: '15%',
                             grid: { color: '#f1f5f9' },
                             ticks: { 
                                 color: '#64748b', 
@@ -1301,6 +1518,21 @@
                     },
                     plugins: {
                         legend: { display: false },
+                        datalabels: {
+                            display: function(context) {
+                                return context.dataset.data[context.dataIndex] > 0;
+                            },
+                            anchor: 'end',
+                            align: 'top',
+                            offset: 1,
+                            color: '#065f46',
+                            font: { weight: 'bold', size: 8.5 },
+                            formatter: function(value) {
+                                if (value >= 1000000) return 'R$' + (value / 1000000).toFixed(1) + 'M';
+                                if (value >= 1000) return 'R$' + (value / 1000).toFixed(1) + 'k';
+                                return 'R$' + Math.round(value);
+                            }
+                        },
                         tooltip: {
                             callbacks: {
                                 label: function(context) {
@@ -1401,7 +1633,23 @@
                         }
                     },
                     plugins: {
-                        legend: { display: false }
+                        legend: { display: false },
+                        datalabels: {
+                            // Exibe rótulos apenas a cada ~25 pontos nas linhas de Prazo e Fora do Prazo para evitar poluição visual na série de 365 dias
+                            display: function(context) {
+                                if (context.datasetIndex === 2) return false;
+                                const totalLen = context.dataset.data.length;
+                                const step = Math.max(1, Math.floor(totalLen / 12));
+                                return context.dataIndex % step === 0 || context.dataIndex === totalLen - 1;
+                            },
+                            align: 'top',
+                            anchor: 'end',
+                            offset: 2,
+                            font: { size: 8.5, weight: 'bold' },
+                            color: function(context) {
+                                return context.datasetIndex === 0 ? '#1d4ed8' : '#be123c';
+                            }
+                        }
                     }
                 }
             });
@@ -1418,7 +1666,6 @@
 
             filteredDataset.forEach(d => {
                 if (!d.dataCriacao) return;
-
                 if (d.dataCriacao > agora) return;
 
                 let key = '';
@@ -1471,13 +1718,16 @@
                         pointBackgroundColor: '#0891b2',
                         pointBorderColor: '#ffffff',
                         pointBorderWidth: 2,
-                        pointRadius: labels.length > 35 ? 1.5 : 4,
+                        pointRadius: labels.length > 35 ? 2 : 4,
                         pointHoverRadius: 5
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    layout: {
+                        padding: { top: 20, right: 15, left: 10 }
+                    },
                     interaction: { mode: 'index', intersect: false },
                     scales: {
                         x: {
@@ -1486,12 +1736,27 @@
                         },
                         y: {
                             beginAtZero: true,
+                            grace: '15%',
                             grid: { color: '#f1f5f9' },
                             ticks: { color: '#64748b', font: { size: 10 }, precision: 0 }
                         }
                     },
                     plugins: {
                         legend: { display: false },
+                        datalabels: {
+                            display: function(context) {
+                                // Na visão mensal mostra todos; na diária mostra espaçado se houver muitos dias
+                                const len = context.dataset.data.length;
+                                if (len <= 20) return true;
+                                const step = Math.ceil(len / 15);
+                                return context.dataIndex % step === 0 || context.dataIndex === len - 1;
+                            },
+                            align: 'top',
+                            anchor: 'end',
+                            offset: 3,
+                            color: '#0e7490',
+                            font: { weight: 'bold', size: 9.5 }
+                        },
                         tooltip: {
                             callbacks: {
                                 label: function(context) {
