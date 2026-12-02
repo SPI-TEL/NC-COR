@@ -649,7 +649,6 @@
 
     <!-- Script de Lógica e Renderização -->
     <script>
-        // Registra o plugin de rótulo de dados globalmente e deixa desativado por padrão (ativando nos gráficos específicos)
         Chart.register(ChartDataLabels);
         Chart.defaults.plugins.datalabels.display = false;
 
@@ -690,7 +689,7 @@
                     { value: 'TEL', label: 'TEL' },
                     { value: 'VIVO', label: 'VIVO' }
                 ],
-                selected: new Set(['TEL']) // Inicia marcado com TEL
+                selected: new Set(['TEL'])
             },
             exec: {
                 listId: 'listExec',
@@ -750,14 +749,14 @@
                 listId: 'listRegional',
                 labelId: 'labelRegional',
                 defaultText: 'Todas',
-                options: [], // Preenchido dinamicamente
+                options: [],
                 selected: new Set()
             },
             tipo: {
                 listId: 'listTipo',
                 labelId: 'labelTipo',
                 defaultText: 'Todos',
-                options: [], // Preenchido dinamicamente
+                options: [],
                 selected: new Set()
             }
         };
@@ -799,7 +798,6 @@
             const targetMenu = document.getElementById(menuId);
             const isHidden = targetMenu.classList.contains('hidden');
             
-            // Fecha todos os outros dropdowns abertos
             document.querySelectorAll('.multi-dropdown-menu').forEach(m => m.classList.add('hidden'));
             
             if (isHidden) {
@@ -998,7 +996,6 @@
                 const gestor = (row['Último gestor'] || row['Ultimo gestor'] || row['GESTOR'] || row['Gestor'] || '').toString().trim().toUpperCase();
                 const segmento = (row['Tipo de Segmento'] || row['Segmento'] || '').toString().trim();
                 
-                // FAT-B É SOMENTE QUANDO TEM VALOR DE MATERIAL > 0
                 const isFatB = (segmento.toUpperCase().includes('FAT_B') || segmento.toUpperCase().includes('FAT-B')) && valorMateriais > 0;
                 
                 const urg = (row['Urgente'] || row['URGENCIA'] || '').toString().trim();
@@ -1096,28 +1093,24 @@
             hoje.setHours(0, 0, 0, 0);
 
             filteredDataset = rawDataset.filter(item => {
-                // 1. Gestor (Multi-select)
                 if (selGestor.size > 0) {
                     const matchTel = selGestor.has('TEL') && item.gestor.includes('TEL');
                     const matchVivo = selGestor.has('VIVO') && item.gestor.includes('VIVO');
                     if (!matchTel && !matchVivo) return false;
                 }
 
-                // 2. Exec. s/ Aprov. (Multi-select)
                 if (selExec.size > 0) {
                     const matchSim = selExec.has('SIM') && item.isExecSemAprov;
                     const matchNao = selExec.has('NAO') && !item.isExecSemAprov;
                     if (!matchSim && !matchNao) return false;
                 }
 
-                // 3. Faturamento (Multi-select)
                 if (selFat.size > 0) {
                     const matchFatB = selFat.has('FAT_B') && item.isFatB;
                     const matchNaoFatB = selFat.has('NAO_FAT_B') && !item.isFatB;
                     if (!matchFatB && !matchNaoFatB) return false;
                 }
 
-                // 4. Status SLA (Multi-select com lógica OR entre os selecionados)
                 if (selSLA.size > 0) {
                     let matchSLA = false;
                     if (selSLA.has('ANALISE_10')) {
@@ -1135,7 +1128,6 @@
                     if (!matchSLA) return false;
                 }
 
-                // 5. Urgência (Multi-select)
                 if (selUrg.size > 0) {
                     const isUrg = item.urgente.toLowerCase().includes('urgente') && !item.urgente.toLowerCase().includes('não') && !item.urgente.toLowerCase().includes('nao');
                     const matchSim = selUrg.has('SIM') && isUrg;
@@ -1143,7 +1135,6 @@
                     if (!matchSim && !matchNao) return false;
                 }
 
-                // 6. Status SC (Multi-select)
                 if (selSC.size > 0) {
                     const hasSC = item.numSC && item.numSC !== '#REF!';
                     const matchCom = selSC.has('COM_SC') && hasSC;
@@ -1151,17 +1142,14 @@
                     if (!matchCom && !matchSem) return false;
                 }
 
-                // 7. Regional (Multi-select)
                 if (selRegional.size > 0 && !selRegional.has(item.regional)) {
                     return false;
                 }
 
-                // 8. Tipo Serviço (Multi-select)
                 if (selTipo.size > 0 && !selTipo.has(item.tipoServico)) {
                     return false;
                 }
 
-                // 9. Busca Livre
                 if (fSearch) {
                     const match = (item.os && item.os.toLowerCase().includes(fSearch)) ||
                                   (item.site && item.site.toLowerCase().includes(fSearch)) ||
@@ -1174,7 +1162,6 @@
                 return true;
             });
 
-            // Ordenação pelo SLA: Fora do Prazo no topo, depois do maior % SLA para o menor
             filteredDataset.sort((a, b) => {
                 if (a.isVencida !== b.isVencida) {
                     return a.isVencida ? -1 : 1;
@@ -1196,7 +1183,7 @@
                 const cfg = multiFiltersConfig[key];
                 cfg.selected.clear();
                 if (key === 'gestor') {
-                    cfg.selected.add('TEL'); // Mantém TEL selecionado por padrão
+                    cfg.selected.add('TEL');
                 }
                 const chks = document.querySelectorAll(`.chk-${key}`);
                 chks.forEach(c => {
@@ -1268,7 +1255,6 @@
                 mediaMensal = total;
             }
 
-            // Atualização dos KPIs
             const kpiTotalOS = document.getElementById('kpiTotalOS');
             if (kpiTotalOS) kpiTotalOS.innerText = total.toLocaleString('pt-BR');
             
@@ -1301,7 +1287,6 @@
             const kpiRiscoDetail = document.getElementById('kpiRiscoDetail');
             if (kpiRiscoDetail) kpiRiscoDetail.innerText = `${vencidas} Venc. | ${acima90} >90%`;
 
-            // Faixas Donut Labels
             const lblFaixa1 = document.getElementById('lblFaixa1');
             if (lblFaixa1) lblFaixa1.innerText = abaixo70.toLocaleString('pt-BR');
             const lblFaixa2 = document.getElementById('lblFaixa2');
@@ -1346,7 +1331,7 @@
                             display: function(context) {
                                 const total = context.dataset.data.reduce((a, b) => a + b, 0);
                                 const val = context.dataset.data[context.dataIndex];
-                                return total > 0 && (val / total) >= 0.05; // Exibe se >= 5% para não sobrepor
+                                return total > 0 && (val / total) >= 0.05;
                             },
                             color: '#ffffff',
                             font: { weight: 'bold', size: 10 },
@@ -1421,7 +1406,7 @@
                     responsive: true,
                     maintainAspectRatio: false,
                     layout: {
-                        padding: { top: 18 } // Espaço extra no topo para os rótulos de dados não cortarem
+                        padding: { top: 18 }
                     },
                     scales: {
                         x: {
@@ -1429,10 +1414,9 @@
                             ticks: { color: '#64748b', font: { size: 9 } }
                         },
                         y: {
+                            display: false, // Números laterais removidos
                             beginAtZero: true,
-                            grace: '15%',
-                            grid: { color: '#f1f5f9' },
-                            ticks: { color: '#64748b', font: { size: 9 }, maxTicksLimit: 4 }
+                            grace: '15%'
                         }
                     },
                     plugins: {
@@ -1493,7 +1477,7 @@
                     responsive: true,
                     maintainAspectRatio: false,
                     layout: {
-                        padding: { top: 20 } // Espaço extra para o rótulo no topo da barra
+                        padding: { top: 20 }
                     },
                     scales: {
                         x: {
@@ -1501,19 +1485,9 @@
                             ticks: { color: '#64748b', font: { size: 9 } }
                         },
                         y: {
+                            display: false, // Números laterais removidos
                             beginAtZero: true,
-                            grace: '15%',
-                            grid: { color: '#f1f5f9' },
-                            ticks: { 
-                                color: '#64748b', 
-                                font: { size: 9 }, 
-                                maxTicksLimit: 4,
-                                callback: function(value) {
-                                    if (value >= 1000000) return 'R$ ' + (value / 1000000).toFixed(1) + 'M';
-                                    if (value >= 1000) return 'R$ ' + (value / 1000).toFixed(0) + 'k';
-                                    return 'R$ ' + value;
-                                }
-                            }
+                            grace: '15%'
                         }
                     },
                     plugins: {
@@ -1609,6 +1583,9 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    layout: {
+                        padding: { top: 18 }
+                    },
                     interaction: { mode: 'index', intersect: false },
                     scales: {
                         x: {
@@ -1617,25 +1594,19 @@
                         },
                         y: {
                             type: 'linear',
-                            display: true,
+                            display: false, // Números laterais removidos
                             position: 'left',
-                            grid: { color: '#f1f5f9' },
-                            ticks: { color: '#64748b', font: { size: 9 } },
-                            title: { display: true, text: 'Estoque de OS', color: '#64748b', font: { size: 9 } }
+                            grace: '10%'
                         },
                         yVar: {
                             type: 'linear',
-                            display: true,
-                            position: 'right',
-                            grid: { drawOnChartArea: false },
-                            ticks: { color: '#94a3b8', font: { size: 8 } },
-                            title: { display: true, text: 'Variação Diária', color: '#64748b', font: { size: 9 } }
+                            display: false, // Números laterais direitos removidos
+                            position: 'right'
                         }
                     },
                     plugins: {
                         legend: { display: false },
                         datalabels: {
-                            // Exibe rótulos apenas a cada ~25 pontos nas linhas de Prazo e Fora do Prazo para evitar poluição visual na série de 365 dias
                             display: function(context) {
                                 if (context.datasetIndex === 2) return false;
                                 const totalLen = context.dataset.data.length;
@@ -1735,17 +1706,15 @@
                             ticks: { color: '#64748b', font: { size: 10 }, maxRotation: 45, maxTicksLimit: 14 }
                         },
                         y: {
+                            display: false, // Números laterais removidos
                             beginAtZero: true,
-                            grace: '15%',
-                            grid: { color: '#f1f5f9' },
-                            ticks: { color: '#64748b', font: { size: 10 }, precision: 0 }
+                            grace: '15%'
                         }
                     },
                     plugins: {
                         legend: { display: false },
                         datalabels: {
                             display: function(context) {
-                                // Na visão mensal mostra todos; na diária mostra espaçado se houver muitos dias
                                 const len = context.dataset.data.length;
                                 if (len <= 20) return true;
                                 const step = Math.ceil(len / 15);
