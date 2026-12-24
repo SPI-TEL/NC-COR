@@ -12,8 +12,10 @@
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
     <!-- PapaParse para CSV -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-    <!-- SheetJS para exportação XLSX com abas reais -->
+    <!-- SheetJS (opcional) -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- ExcelJS para exportação XLSX com visual de Dashboard e gráficos embutidos -->
+    <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
@@ -338,9 +340,9 @@
             <div class="card-clean p-3 flex flex-col justify-between">
                 <div class="flex items-center justify-between mb-1.5">
                     <h3 class="text-[11px] font-bold text-slate-800 flex items-center gap-1.5 uppercase">
-                        <i class="fa-solid fa-chart-column text-cyan-600"></i> Distribuição por Faixa de SLA (Pareto)
+                        <i class="fa-solid fa-chart-bar text-cyan-600"></i> Distribuição por Faixa de SLA
                     </h3>
-                    <span class="text-[9px] text-slate-400 font-semibold">Atendimento</span>
+                    <span class="text-[9px] text-slate-400 font-semibold">Qtd. (% do Total)</span>
                 </div>
                 <div class="relative w-full h-[145px] flex items-center justify-center my-auto">
                     <canvas id="chartSlaPizza"></canvas>
@@ -1298,7 +1300,7 @@
             const ctx = canvas.getContext('2d');
             if (chartSlaInstance) chartSlaInstance.destroy();
 
-            // Ordena do maior para o menor (princípio de Pareto)
+            // Ordena do maior para o menor
             const items = [
                 { label: '< 70%', value: f1, color: '#10b981' },
                 { label: '70% a 80%', value: f2, color: '#f59e0b' },
@@ -1307,91 +1309,61 @@
             ].sort((a, b) => b.value - a.value);
 
             const total = items.reduce((acc, item) => acc + item.value, 0);
-            let runningSum = 0;
-            const cumulativePct = items.map(item => {
-                runningSum += item.value;
-                return total > 0 ? Number(((runningSum / total) * 100).toFixed(1)) : 0;
-            });
 
             chartSlaInstance = new Chart(ctx, {
                 type: 'bar',
                 data: {
                     labels: items.map(i => i.label),
-                    datasets: [
-                        {
-                            type: 'line',
-                            label: '% Acumulado',
-                            data: cumulativePct,
-                            borderColor: '#1e293b',
-                            backgroundColor: '#1e293b',
-                            borderWidth: 2,
-                            tension: 0.2,
-                            yAxisID: 'yPct',
-                            pointRadius: 3,
-                            pointBackgroundColor: '#ffffff',
-                            pointBorderColor: '#1e293b',
-                            pointBorderWidth: 2,
-                            order: 1,
-                            datalabels: {
-                                display: true,
-                                align: 'top',
-                                anchor: 'end',
-                                offset: 2,
-                                color: '#1e293b',
-                                font: { weight: 'bold', size: 8.5 },
-                                formatter: v => v + '%'
-                            }
-                        },
-                        {
-                            type: 'bar',
-                            label: 'Quantidade',
-                            data: items.map(i => i.value),
-                            backgroundColor: items.map(i => i.color),
-                            borderRadius: 4,
-                            yAxisID: 'y',
-                            order: 2,
-                            datalabels: {
-                                display: ctx => ctx.dataset.data[ctx.dataIndex] > 0,
-                                anchor: 'center',
-                                align: 'center',
-                                color: '#ffffff',
-                                font: { weight: 'bold', size: 9.5 },
-                                formatter: v => v
-                            }
-                        }
-                    ]
+                    datasets: [{
+                        label: 'Quantidade',
+                        data: items.map(i => i.value),
+                        backgroundColor: items.map(i => i.color),
+                        borderRadius: 4,
+                        barThickness: 18
+                    }]
                 },
                 options: {
+                    indexAxis: 'y',
                     responsive: true,
                     maintainAspectRatio: false,
-                    layout: { padding: { top: 18, right: 6 } },
+                    layout: {
+                        padding: { right: 65, left: 0, top: 4, bottom: 4 }
+                    },
                     scales: {
                         x: {
-                            grid: { display: false },
-                            ticks: { color: '#475569', font: { size: 9.5, weight: 'bold' } }
-                        },
-                        y: {
                             display: false,
                             beginAtZero: true,
                             grace: '15%'
                         },
-                        yPct: {
-                            display: false,
-                            min: 0,
-                            max: 115
+                        y: {
+                            grid: { display: false },
+                            border: { display: false },
+                            ticks: {
+                                color: '#334155',
+                                font: { size: 10, weight: 'bold' }
+                            }
                         }
                     },
                     plugins: {
                         legend: { display: false },
+                        datalabels: {
+                            display: true,
+                            anchor: 'end',
+                            align: 'right',
+                            offset: 6,
+                            color: '#1e293b',
+                            font: { weight: 'bold', size: 10 },
+                            formatter: function(value) {
+                                const pct = total > 0 ? ((value / total) * 100).toFixed(1) : '0.0';
+                                return `${value} (${pct}%)`;
+                            }
+                        },
                         tooltip: {
                             callbacks: {
                                 label: function(context) {
-                                    if (context.datasetIndex === 0) {
-                                        return ` Acumulado: ${context.raw}%`;
-                                    }
                                     const val = context.raw || 0;
-                                    const pct = total > 0 ? ((val / total) * 100).toFixed(1) : 0;
-                                    return ` Quantidade: ${val} (${pct}%)`;
+                                    const pct = total > 0 ? ((val / total) * 100).toFixed(1) : '0.0';
+                                    return ` ${val} OS (${pct}% do total)`;
                                 }
                             }
                         }
@@ -2138,63 +2110,248 @@
             }, 600);
         }
 
-        function exportarExcelMultiAbas() {
+        async function exportarExcelMultiAbas() {
             if (filteredDataset.length === 0) {
                 alert('Não há dados filtrados para exportar.');
                 return;
             }
 
-            const resumoData = [
-                { "Métrica": "Total de OS", "Valor": filteredDataset.length },
-                { "Métrica": "OS FAT-B (Quantidade)", "Valor": filteredDataset.filter(d => d.isFatB).length },
-                { "Métrica": "FAT-B (Valor em R$)", "Valor": filteredDataset.filter(d => d.isFatB).reduce((acc, c) => acc + c.valorMateriais, 0) },
-                { "Métrica": "Total Geral Materiais (R$)", "Valor": filteredDataset.reduce((acc, c) => acc + c.valorMateriais, 0) },
-                { "Métrica": "OS Vencidas (Fora do Prazo)", "Valor": filteredDataset.filter(d => d.isVencida).length },
-                { "Métrica": "OS em Alerta (> 80% SLA)", "Valor": filteredDataset.filter(d => !d.isVencida && d.slaPctNum >= 80).length },
-                { "Métrica": "OS em Risco Crítico (> 90% SLA)", "Valor": filteredDataset.filter(d => !d.isVencida && d.slaPctNum >= 90).length },
-                { "Métrica": "Executadas sem Aprovação", "Valor": filteredDataset.filter(d => d.isExecSemAprov).length }
+            if (typeof ExcelJS === 'undefined') {
+                alert('Biblioteca ExcelJS não carregada. Verifique a conexão com a internet.');
+                return;
+            }
+
+            const wb = new ExcelJS.Workbook();
+            wb.creator = 'Portal NC/COR';
+            wb.created = new Date();
+
+            // =========================================================
+            // ABA 1: DASHBOARD (Visual Executivo + Gráficos da Tela)
+            // =========================================================
+            const wsDash = wb.addWorksheet('Dashboard', {
+                views: [{ showGridLines: false }]
+            });
+
+            wsDash.columns = [
+                { width: 2 },   // A (margem)
+                { width: 16 },  // B
+                { width: 16 },  // C
+                { width: 16 },  // D
+                { width: 16 },  // E
+                { width: 16 },  // F
+                { width: 16 },  // G
+                { width: 2 },   // H (separador)
+                { width: 16 },  // I
+                { width: 16 },  // J
+                { width: 16 },  // K
+                { width: 16 },  // L
+                { width: 16 },  // M
+                { width: 16 },  // N
+                { width: 2 }    // O (margem)
             ];
 
-            const analiticoData = filteredDataset.map(d => ({
-                "Número OS": d.os,
-                "Site / Local": d.site,
-                "Regional": d.regional,
-                "Área / Unidade Negócio": d.unidadeNegocio,
-                "Tipo de Serviço": d.tipoServico,
-                "Gestor": d.gestor,
-                "Previsão Revisada": d.previsaoRevisada,
-                "Data Limite": d.dataLimite,
-                "Dias Restantes": d.tempoRestante !== null ? d.tempoRestante : d.tempoRestanteRaw,
-                "% SLA": d.slaPctStr,
-                "Valor Materiais (R$)": d.valorMateriais,
-                "N° SC": d.numSC,
-                "Estado OS": d.estadoOS,
-                "Exec. s/ Aprov.": d.isExecSemAprov ? 'Sim' : 'Não',
-                "Etapa Esteira": d.etapaEsteira,
-                "Responsável": d.responsavel,
-                "Data Criação": d.dataCriacaoStr,
-                "Urgência": d.urgente,
-                "Descrição da Ação": (d.descricaoAcao || '').replace(/\r?\n/g, ' '),
-                "Descrição da OS": (d.descricao || '').replace(/\r?\n/g, ' ')
-            }));
+            // --- Cabeçalho Navy ---
+            wsDash.mergeCells('B2:N2');
+            wsDash.mergeCells('B3:N3');
+            wsDash.getRow(2).height = 26;
+            wsDash.getRow(3).height = 18;
 
-            const wb = XLSX.utils.book_new();
-            
-            const wsResumo = XLSX.utils.json_to_sheet(resumoData);
-            const wsAnalitico = XLSX.utils.json_to_sheet(analiticoData);
+            const titleCell = wsDash.getCell('B2');
+            titleCell.value = 'CONTROLE DE ORDENS DE SERVIÇO • NC / COR — TEL / VIVO';
+            titleCell.font = { name: 'Calibri', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+            titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0B1325' } };
+            titleCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
 
-            wsAnalitico['!cols'] = [
-                { wch: 14 }, { wch: 20 }, { wch: 12 }, { wch: 22 },
-                { wch: 14 }, { wch: 10 }, { wch: 16 }, { wch: 14 }, { wch: 14 },
-                { wch: 10 }, { wch: 16 }, { wch: 12 }, { wch: 25 },
-                { wch: 14 }, { wch: 25 }, { wch: 18 }, { wch: 16 },
-                { wch: 12 }, { wch: 35 }, { wch: 35 }
+            const subCell = wsDash.getCell('B3');
+            const agoraStr = new Date().toLocaleString('pt-BR');
+            const baseStr = document.getElementById('txtLastSync')?.innerText || agoraStr;
+            subCell.value = `Emissão: ${agoraStr}  |  Última Atualização da Base: ${baseStr}  |  Registros Filtrados: ${filteredDataset.length}`;
+            subCell.font = { name: 'Calibri', size: 9, italic: true, color: { argb: 'FFCBD5E1' } };
+            subCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0B1325' } };
+            subCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+
+            wsDash.getRow(4).height = 10;
+
+            // --- Cálculos dos KPIs ---
+            const total = filteredDataset.length;
+            const fatBList = filteredDataset.filter(d => d.isFatB);
+            const fatBQtde = fatBList.length;
+            const fatBReais = fatBList.reduce((acc, c) => acc + c.valorMateriais, 0);
+            const vencidas = filteredDataset.filter(d => d.isVencida).length;
+            const acima80 = filteredDataset.filter(d => !d.isVencida && d.slaPctNum >= 80).length;
+            const acima90 = filteredDataset.filter(d => !d.isVencida && d.slaPctNum >= 90).length;
+            const riscoTotal = vencidas + acima90;
+
+            function addKpiCard(startCol, endCol, label, value, bgHex, borderHex, textHex) {
+                wsDash.mergeCells(`${startCol}5:${endCol}5`);
+                wsDash.mergeCells(`${startCol}6:${endCol}6`);
+
+                const lbl = wsDash.getCell(`${startCol}5`);
+                lbl.value = label;
+                lbl.font = { name: 'Calibri', size: 9, bold: true, color: { argb: 'FF475569' } };
+                lbl.alignment = { horizontal: 'center', vertical: 'middle' };
+                lbl.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bgHex } };
+
+                const val = wsDash.getCell(`${startCol}6`);
+                val.value = value;
+                val.font = { name: 'Calibri', size: 14, bold: true, color: { argb: textHex } };
+                val.alignment = { horizontal: 'center', vertical: 'middle' };
+                val.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bgHex } };
+
+                const borderStyle = { style: 'medium', color: { argb: borderHex } };
+                const cols = [];
+                for (let c = startCol.charCodeAt(0); c <= endCol.charCodeAt(0); c++) {
+                    cols.push(String.fromCharCode(c));
+                }
+                cols.forEach((col, i) => {
+                    wsDash.getCell(`${col}5`).border = {
+                        top: borderStyle,
+                        left: i === 0 ? borderStyle : undefined,
+                        right: i === cols.length - 1 ? borderStyle : undefined
+                    };
+                    wsDash.getCell(`${col}6`).border = {
+                        bottom: borderStyle,
+                        left: i === 0 ? borderStyle : undefined,
+                        right: i === cols.length - 1 ? borderStyle : undefined
+                    };
+                });
+            }
+
+            wsDash.getRow(5).height = 18;
+            wsDash.getRow(6).height = 28;
+
+            addKpiCard('B', 'C', 'TOTAL OS', total, 'FFF1F5F9', 'FF3B82F6', 'FF0F172A');
+            addKpiCard('D', 'E', 'FAT-B (QTDE)', `${fatBQtde} (${total > 0 ? ((fatBQtde / total) * 100).toFixed(1) : 0}%)`, 'FFF5F3FF', 'FF8B5CF6', 'FF6D28D9');
+            addKpiCard('F', 'G', 'FAT-B (R$)', fatBReais.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }), 'FFECFDF5', 'FF10B981', 'FF047857');
+            addKpiCard('I', 'J', 'ALERTA > 80%', acima80, 'FFFFFBEB', 'FFF59E0B', 'FFB45309');
+            addKpiCard('K', 'L', 'VENCIDAS', vencidas, 'FFFFF1F2', 'FFE11D48', 'FFBE123C');
+            addKpiCard('M', 'N', 'VENC. / RISCO (>90%)', riscoTotal, 'FFFFE4E6', 'FFE11D48', 'FF9F1239');
+
+            wsDash.getRow(7).height = 12;
+
+            function addSectionHeader(range, text) {
+                wsDash.mergeCells(range);
+                const cell = wsDash.getCell(range.split(':')[0]);
+                cell.value = text;
+                cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F2942' } };
+                cell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+            }
+
+            function embedChartCanvas(canvasId, tlCol, tlRow, widthPx, heightPx) {
+                const canvas = document.getElementById(canvasId);
+                if (!canvas) return;
+                const imgData = canvas.toDataURL('image/png', 1.0);
+                const imageId = wb.addImage({ base64: imgData, extension: 'png' });
+                wsDash.addImage(imageId, {
+                    tl: { col: tlCol, row: tlRow },
+                    ext: { width: widthPx, height: heightPx }
+                });
+            }
+
+            // Linha 1: Evolução Geral Histórica
+            addSectionHeader('B8:N8', 'EVOLUÇÃO GERAL HISTÓRICA (PRAZO, FORA DO PRAZO & VARIAÇÃO)');
+            wsDash.getRow(8).height = 20;
+            for (let r = 9; r <= 22; r++) wsDash.getRow(r).height = 17;
+            embedChartCanvas('chartEvolucaoGeral', 1.05, 8.2, 1180, 290);
+
+            wsDash.getRow(23).height = 10;
+
+            // Linha 2: Faixa SLA (barras) + Volume por Regional
+            addSectionHeader('B24:G24', 'DISTRIBUIÇÃO POR FAIXA DE SLA (QTD. E % DO TOTAL)');
+            addSectionHeader('I24:N24', 'VOLUME POR REGIONAL (TOTAL VS VENCIDAS)');
+            wsDash.getRow(24).height = 20;
+            for (let r = 25; r <= 37; r++) wsDash.getRow(r).height = 17;
+            embedChartCanvas('chartSlaPizza', 1.05, 24.2, 570, 270);
+            embedChartCanvas('chartRegional', 8.05, 24.2, 570, 270);
+
+            wsDash.getRow(38).height = 10;
+
+            // Linha 3: Valores por Regional + Entrantes
+            addSectionHeader('B39:G39', 'VALORES POR REGIONAL (R$ - MATERIAIS EXTERNOS)');
+            addSectionHeader('I39:N39', 'EVOLUTIVO TEMPORAL DE ENTRANTES (CRIAÇÃO DE OS)');
+            wsDash.getRow(39).height = 20;
+            for (let r = 40; r <= 52; r++) wsDash.getRow(r).height = 17;
+            embedChartCanvas('chartValoresRegional', 1.05, 39.2, 570, 270);
+            embedChartCanvas('chartEvolutivoEntrantes', 8.05, 39.2, 570, 270);
+
+            // =========================================================
+            // ABA 2: BASE ANALÍTICA OS
+            // =========================================================
+            const wsBase = wb.addWorksheet('Base Analítica OS');
+
+            wsBase.columns = [
+                { header: 'Número OS', key: 'os', width: 14 },
+                { header: 'Site / Local', key: 'site', width: 22 },
+                { header: 'Regional', key: 'regional', width: 14 },
+                { header: 'Área / Unidade Negócio', key: 'unidade', width: 24 },
+                { header: 'Tipo de Serviço', key: 'tipo', width: 15 },
+                { header: 'Gestor', key: 'gestor', width: 10 },
+                { header: 'Previsão Revisada', key: 'previsao', width: 16 },
+                { header: 'Data Limite', key: 'limite', width: 14 },
+                { header: 'Dias Restantes', key: 'dias', width: 14 },
+                { header: '% SLA', key: 'sla', width: 12 },
+                { header: 'Valor Materiais (R$)', key: 'valor', width: 18 },
+                { header: 'N° SC', key: 'sc', width: 12 },
+                { header: 'Estado OS', key: 'estado', width: 24 },
+                { header: 'Exec. s/ Aprov.', key: 'exec', width: 14 },
+                { header: 'Etapa Esteira', key: 'etapa', width: 22 },
+                { header: 'Responsável', key: 'resp', width: 18 },
+                { header: 'Data Criação', key: 'criacao', width: 15 },
+                { header: 'Urgência', key: 'urg', width: 12 },
+                { header: 'Descrição da Ação', key: 'acao', width: 38 },
+                { header: 'Descrição da OS', key: 'desc', width: 38 }
             ];
 
-            XLSX.utils.book_append_sheet(wb, wsResumo, "Resumo Executivo");
-            XLSX.utils.book_append_sheet(wb, wsAnalitico, "Base Analítica OS");
+            const headerRow = wsBase.getRow(1);
+            headerRow.height = 22;
+            headerRow.eachCell(cell => {
+                cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0B1325' } };
+                cell.alignment = { vertical: 'middle', horizontal: 'center' };
+            });
 
-            XLSX.writeFile(wb, `Controle_OS_NC_COR_${new Date().toISOString().slice(0, 10)}.xlsx`);
+            filteredDataset.forEach(d => {
+                const row = wsBase.addRow({
+                    os: d.os,
+                    site: d.site,
+                    regional: d.regional,
+                    unidade: d.unidadeNegocio,
+                    tipo: d.tipoServico,
+                    gestor: d.gestor,
+                    previsao: d.previsaoRevisada,
+                    limite: d.dataLimite,
+                    dias: d.tempoRestante !== null ? d.tempoRestante : d.tempoRestanteRaw,
+                    sla: d.slaPctStr,
+                    valor: d.valorMateriais,
+                    sc: d.numSC,
+                    estado: d.estadoOS,
+                    exec: d.isExecSemAprov ? 'Sim' : 'Não',
+                    etapa: d.etapaEsteira,
+                    resp: d.responsavel,
+                    criacao: d.dataCriacaoStr,
+                    urg: d.urgente,
+                    acao: (d.descricaoAcao || '').replace(/\r?\n/g, ' '),
+                    desc: (d.descricao || '').replace(/\r?\n/g, ' ')
+                });
+                row.getCell('valor').numFmt = 'R$ #,##0.00';
+            });
+
+            wsBase.autoFilter = {
+                from: 'A1',
+                to: `T${filteredDataset.length + 1}`
+            };
+
+            const buffer = await wb.xlsx.writeBuffer();
+            const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Relatorio_NC_COR_${new Date().toISOString().slice(0, 10)}.xlsx`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
         }
     </script>
 </body>
