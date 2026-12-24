@@ -244,7 +244,7 @@
                         <span id="labelSLA" class="truncate text-left pr-1 font-medium">Todos</span>
                         <i class="fa-solid fa-chevron-down text-[8px] text-slate-400"></i>
                     </button>
-                    <div id="menuSLA" class="multi-dropdown-menu absolute left-0 mt-1 w-48 bg-white border border-slate-200 rounded-xl shadow-xl p-2 z-50 hidden max-h-56 overflow-y-auto custom-scroll">
+                    <div id="menuSLA" class="multi-dropdown-menu absolute left-0 mt-1 w-52 bg-white border border-slate-200 rounded-xl shadow-xl p-2 z-50 hidden max-h-60 overflow-y-auto custom-scroll">
                         <div class="flex items-center justify-between pb-1.5 mb-1.5 border-b border-slate-100 text-[11px]">
                             <button type="button" onclick="setMultiFilterAll('sla', true)" class="text-blue-600 font-semibold hover:underline">Todos</button>
                             <button type="button" onclick="setMultiFilterAll('sla', false)" class="text-slate-400 hover:underline">Limpar</button>
@@ -338,7 +338,7 @@
             <div class="card-clean p-3 flex flex-col justify-between">
                 <div class="flex items-center justify-between mb-1.5">
                     <h3 class="text-[11px] font-bold text-slate-800 flex items-center gap-1.5 uppercase">
-                        <i class="fa-solid fa-chart-pie text-cyan-600"></i> Distribuição por Faixa de SLA
+                        <i class="fa-solid fa-chart-column text-cyan-600"></i> Distribuição por Faixa de SLA (Pareto)
                     </h3>
                     <span class="text-[9px] text-slate-400 font-semibold">Atendimento</span>
                 </div>
@@ -705,6 +705,7 @@
                 defaultText: 'Todos',
                 options: [
                     { value: 'ANALISE_10', label: 'Análise >10%' },
+                    { value: 'VENC_5_DIAS', label: '5 dias p/ vencimento' },
                     { value: 'VENCIDAS', label: 'Vencidas (Fora)' },
                     { value: 'ACIMA_90', label: '> 90% SLA' },
                     { value: 'ACIMA_80', label: '> 80% SLA' },
@@ -873,7 +874,7 @@
                 complete: function(results) {
                     if (results.data && results.data.length > 0) {
                         processCSVData(results.data);
-                        setBadge('success', 'Base de dados sincronizada e atualizada em tempo real com a planilha.');
+                        setBadge('success', 'Base de dados sincronizada e atualizada com a planilha.');
                     } else {
                         setBadge('error', 'Planilha vazia ou sem cabeçalhos válidos.');
                     }
@@ -1101,6 +1102,11 @@
                         const previsaoPassada = item.dtPrevisaoRevisada && item.dtPrevisaoRevisada < hoje;
                         if (atendeSLA && (semPrevisao || previsaoPassada)) matchSLA = true;
                     }
+                    if (selSLA.has('VENC_5_DIAS')) {
+                        if (!item.isVencida && item.tempoRestante !== null && item.tempoRestante >= 0 && item.tempoRestante <= 5) {
+                            matchSLA = true;
+                        }
+                    }
                     if (selSLA.has('VENCIDAS') && item.isVencida) matchSLA = true;
                     if (selSLA.has('ACIMA_90') && !item.isVencida && item.slaPctNum >= 90) matchSLA = true;
                     if (selSLA.has('ACIMA_80') && !item.isVencida && item.slaPctNum >= 80) matchSLA = true;
@@ -1292,49 +1298,104 @@
             const ctx = canvas.getContext('2d');
             if (chartSlaInstance) chartSlaInstance.destroy();
 
+            // Ordena do maior para o menor (princípio de Pareto)
+            const items = [
+                { label: '< 70%', value: f1, color: '#10b981' },
+                { label: '70% a 80%', value: f2, color: '#f59e0b' },
+                { label: '> 80%', value: f3, color: '#f97316' },
+                { label: 'Vencidas', value: f4, color: '#e11d48' }
+            ].sort((a, b) => b.value - a.value);
+
+            const total = items.reduce((acc, item) => acc + item.value, 0);
+            let runningSum = 0;
+            const cumulativePct = items.map(item => {
+                runningSum += item.value;
+                return total > 0 ? Number(((runningSum / total) * 100).toFixed(1)) : 0;
+            });
+
             chartSlaInstance = new Chart(ctx, {
-                type: 'doughnut',
+                type: 'bar',
                 data: {
-                    labels: ['Abaixo de 70%', 'Entre 70% e 80%', 'Acima de 80%', 'Vencidas'],
-                    datasets: [{
-                        data: [f1, f2, f3, f4],
-                        backgroundColor: ['#10b981', '#f59e0b', '#f97316', '#e11d48'],
-                        borderWidth: 2,
-                        borderColor: '#ffffff',
-                        hoverOffset: 4
-                    }]
+                    labels: items.map(i => i.label),
+                    datasets: [
+                        {
+                            type: 'line',
+                            label: '% Acumulado',
+                            data: cumulativePct,
+                            borderColor: '#1e293b',
+                            backgroundColor: '#1e293b',
+                            borderWidth: 2,
+                            tension: 0.2,
+                            yAxisID: 'yPct',
+                            pointRadius: 3,
+                            pointBackgroundColor: '#ffffff',
+                            pointBorderColor: '#1e293b',
+                            pointBorderWidth: 2,
+                            order: 1,
+                            datalabels: {
+                                display: true,
+                                align: 'top',
+                                anchor: 'end',
+                                offset: 2,
+                                color: '#1e293b',
+                                font: { weight: 'bold', size: 8.5 },
+                                formatter: v => v + '%'
+                            }
+                        },
+                        {
+                            type: 'bar',
+                            label: 'Quantidade',
+                            data: items.map(i => i.value),
+                            backgroundColor: items.map(i => i.color),
+                            borderRadius: 4,
+                            yAxisID: 'y',
+                            order: 2,
+                            datalabels: {
+                                display: ctx => ctx.dataset.data[ctx.dataIndex] > 0,
+                                anchor: 'center',
+                                align: 'center',
+                                color: '#ffffff',
+                                font: { weight: 'bold', size: 9.5 },
+                                formatter: v => v
+                            }
+                        }
+                    ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    layout: { padding: { top: 18, right: 6 } },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#475569', font: { size: 9.5, weight: 'bold' } }
+                        },
+                        y: {
+                            display: false,
+                            beginAtZero: true,
+                            grace: '15%'
+                        },
+                        yPct: {
+                            display: false,
+                            min: 0,
+                            max: 115
+                        }
+                    },
                     plugins: {
                         legend: { display: false },
-                        datalabels: {
-                            display: function(context) {
-                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                                const val = context.dataset.data[context.dataIndex];
-                                return total > 0 && (val / total) >= 0.05;
-                            },
-                            color: '#ffffff',
-                            font: { weight: 'bold', size: 10 },
-                            formatter: function(value, context) {
-                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                                const pct = Math.round((value / total) * 100);
-                                return pct + '%';
-                            }
-                        },
                         tooltip: {
                             callbacks: {
                                 label: function(context) {
-                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    if (context.datasetIndex === 0) {
+                                        return ` Acumulado: ${context.raw}%`;
+                                    }
                                     const val = context.raw || 0;
                                     const pct = total > 0 ? ((val / total) * 100).toFixed(1) : 0;
-                                    return ` ${context.label}: ${val} (${pct}%)`;
+                                    return ` Quantidade: ${val} (${pct}%)`;
                                 }
                             }
                         }
-                    },
-                    cutout: '50%'
+                    }
                 }
             });
         }
